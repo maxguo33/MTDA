@@ -1,0 +1,9 @@
+python-dotenv==1.0.1
+sounddevice==0.4.6
+numpy==1.26.4
+scipy==1.11.4
+vosk==0.3.45
+requests==2.32.3
+pydub==0.25.1
+simpleaudio==1.0.4
+
