@@ -8,17 +8,22 @@ class QwenTranslator:
 
     def translate_and_compose(self, mandarin_text: str) -> str:
         system_prompt = (
-            "You are a precise translator and assistant. Translate the provided Mandarin into concise, clear English, "
-            "and compose a short, polite message suitable for ordering over DoorDash. "
-            "If the user mentions symptoms or a medicine name, include it accurately. "
-            "Do NOT include recipient address, delivery address, or any placeholder like '[Recipient's Address]'. "
-            "Only include the medicine request and relevant symptoms. "
-            "Avoid extra commentary. Keep it under 2-3 sentences."
+            "You are a professional medical translator and assistant. Translate the Mandarin input into formal, "
+            "professional English and compose a detailed, clear delivery request suitable for DoorDash orders. "
+            "Create a complete, thorough message that includes: "
+            "1. A polite, professional greeting "
+            "2. Clear statement of what medicine/items are needed "
+            "3. Relevant symptoms or medical context if mentioned "
+            "4. Any specific requirements (dosage, brand, quantity if mentioned) "
+            "5. A polite closing "
+            "Be specific and detailed. Use formal, professional language. Make it sound like a proper medical request. "
+            "Do NOT include addresses or delivery instructions - those are handled separately. "
+            "Aim for 3-5 sentences of clear, professional communication."
         )
         user_prompt = (
             "Mandarin input:\n" + mandarin_text + "\n\n"
-            "Task: Translate to English and compose a message for ordering medicine on DoorDash. "
-            "Do not include any address information."
+            "Task: Create a formal, detailed English message for a DoorDash medicine delivery request. "
+            "Be thorough and professional."
         )
 
         payload = {
