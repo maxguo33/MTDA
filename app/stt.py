@@ -4,6 +4,7 @@ import tempfile
 import threading
 import wave
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 import sounddevice as sd
@@ -16,7 +17,7 @@ SetLogLevel(-1)
 @dataclass
 class Recorder:
     vosk_model_path: str
-    input_device_index: int | None = None
+    input_device_index: Optional[int] = None
     channels: int = 1
     sample_rate: int = 16000
     dtype = "int16"
@@ -28,10 +29,10 @@ class Recorder:
             )
         self._model = Model(self.vosk_model_path)
         self._stop_event = threading.Event()
-        self._stream: sd.InputStream | None = None
-        self._writer_thread: threading.Thread | None = None
+        self._stream: Optional[sd.InputStream] = None
+        self._writer_thread: Optional[threading.Thread] = None
         self._queue: queue.Queue[np.ndarray] = queue.Queue()
-        self._wav_path: str | None = None
+        self._wav_path: Optional[str] = None
 
     @property
     def is_active(self) -> bool:
@@ -76,7 +77,7 @@ class Recorder:
         self._writer_thread.start()
         return self._wav_path
 
-    def stop(self) -> str | None:
+    def stop(self) -> Optional[str]:
         if self._stream is None:
             return self._wav_path
         self._stop_event.set()
@@ -103,4 +104,53 @@ class Recorder:
             import json
 
             return json.loads(final).get("text", "").strip()
+    
+    def start_live_transcribe(self, callback):
+        """Start live transcription with callback for real-time text updates"""
+        self._stop_event.clear()
+        self._live_recognizer = KaldiRecognizer(self._model, self.sample_rate)
+        self._live_recognizer.SetWords(True)
+        
+        def audio_callback(indata, frames, time, status):
+            if status:
+                print(status)
+            # Process audio in real-time
+            if self._live_recognizer.AcceptWaveform(indata.tobytes()):
+                # Final result for this segment
+                import json
+                result = json.loads(self._live_recognizer.Result())
+                text = result.get("text", "")
+                if text:
+                    callback(text, final=True)
+            else:
+                # Partial result while speaking
+                import json
+                result = json.loads(self._live_recognizer.PartialResult())
+                text = result.get("partial", "")
+                if text:
+                    callback(text, final=False)
+        
+        self._stream = sd.InputStream(
+            device=self.input_device_index,
+            channels=self.channels,
+            samplerate=self.sample_rate,
+            dtype=self.dtype,
+            callback=audio_callback,
+        )
+        self._stream.start()
+    
+    def stop_live_transcribe(self) -> str:
+        """Stop live transcription and return final result"""
+        if self._stream is None:
+            return ""
+        
+        import json
+        final_result = json.loads(self._live_recognizer.FinalResult())
+        final_text = final_result.get("text", "")
+        
+        self._stream.stop()
+        self._stream.close()
+        self._stream = None
+        
+        return final_text
 

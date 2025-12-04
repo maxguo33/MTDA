@@ -11,11 +11,14 @@ class QwenTranslator:
             "You are a precise translator and assistant. Translate the provided Mandarin into concise, clear English, "
             "and compose a short, polite message suitable for ordering over DoorDash. "
             "If the user mentions symptoms or a medicine name, include it accurately. "
+            "Do NOT include recipient address, delivery address, or any placeholder like '[Recipient's Address]'. "
+            "Only include the medicine request and relevant symptoms. "
             "Avoid extra commentary. Keep it under 2-3 sentences."
         )
         user_prompt = (
             "Mandarin input:\n" + mandarin_text + "\n\n"
-            "Task: Translate to English and compose a message for ordering medicine on DoorDash."
+            "Task: Translate to English and compose a message for ordering medicine on DoorDash. "
+            "Do not include any address information."
         )
 
         payload = {

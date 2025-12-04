@@ -4,8 +4,8 @@ A small desktop app that records Mandarin speech, transcribes it offline with Vo
 
 ## Prerequisites
 
-- Windows 10 or later (tested on Windows 10)
-- Python 3.10+
+- Windows 10 or later / macOS 10.15+ (tested on Windows 10 and macOS Sequoia)
+- Python 3.9+
 - Microphone
 - Ollama (`https://ollama.com`) installed and running
   - Pull a Qwen model (pick one):
@@ -21,6 +21,30 @@ A small desktop app that records Mandarin speech, transcribes it offline with Vo
   - Extract it and note the folder path (e.g., `C:\Users\Max\Desktop\MTDA\models\vosk-model-small-cn-0.22`)
 
 ## Setup
+
+### macOS Quick Setup
+
+macOS users can use the automated setup script:
+
+```bash
+./setup_macos.sh
+```
+
+This will automatically:
+- Install Python dependencies
+- Download the Vosk Mandarin model
+- Install Ollama (via Homebrew)
+- Pull the Qwen AI model
+- Configure everything
+
+Then run the app with:
+```bash
+./run_macos.sh
+```
+
+See [README_MACOS.md](README_MACOS.md) for detailed macOS instructions.
+
+### Windows Setup
 
 1. Create a virtual environment (recommended):
    ```powershell
