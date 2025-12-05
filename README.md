@@ -1,6 +1,41 @@
 # Mandarin-to-English Medicine Order App (Qwen + Vosk)
 
-A small desktop app that records Mandarin speech, transcribes it offline with Vosk, and uses Qwen (via Ollama) to translate and compose a concise English request suitable for ordering medicine on DoorDash.
+A beautiful desktop app with **live transcription** that records Mandarin speech, transcribes it in real-time with Vosk, and uses Qwen (via Ollama) to translate and compose professional English requests for ordering medicine on DoorDash.
+
+## ✨ Features
+
+### 🎤 Live Transcription
+- **Real-time speech-to-text** - See Mandarin text appear as you speak
+- Instant feedback while recording
+- No waiting for transcription to complete
+
+### 🎨 Modern UI
+- Beautiful, colorful interface with card-based layout
+- Hover effects and smooth interactions
+- Status bar with real-time updates
+- Professional color scheme
+
+### 📜 Translation History
+- Automatic history of last 20 translations
+- Click any previous order to reload it
+- Persists between app sessions
+- Easy history management
+
+### 💾 Save & Export
+- **Save to File** - Export translations to timestamped text files
+- **Open DoorDash** - One-click open website with text auto-copied
+- Ready to paste in special instructions or chat
+
+### 🌐 Smart Translation
+- Formal, professional English output
+- Includes symptoms and medicine details
+- Polite greetings and closings
+- 3-5 sentence detailed requests
+
+### 🔄 Multiple Workflows
+1. **Live Mode**: Speak → See text instantly → Translate → Export
+2. **Record Mode**: Record → Transcribe → Translate → Export
+3. **File Mode**: Load WAV → Transcribe → Translate → Export
 
 ## Prerequisites
 
@@ -70,16 +105,65 @@ See [README_MACOS.md](README_MACOS.md) for detailed macOS instructions.
 
 ## Usage
 
-- Click "Record" to record Mandarin audio. Click again to stop.
-- Click "Transcribe" to convert the recording to Mandarin text.
-- Click "Translate + Compose" to get an English, DoorDash-ready message.
-- Use "Copy English" to put the result on your clipboard.
+### Quick Start Workflow
+
+**Fastest Way (Live Transcription):**
+1. Click **🎤 Live Transcribe**
+2. Speak in Mandarin - text appears in real-time!
+3. Click **⏹️ Stop Live**
+4. Click **🌐 Translate to English**
+5. Click **🚪 Open DoorDash** (auto-opens browser + copies text)
+6. Paste in DoorDash chat or special instructions!
+
+**Traditional Way (Record First):**
+1. Click **🎙️ Record Only**
+2. Speak in Mandarin
+3. Click **⏹️ Stop Recording**
+4. Click **🔤 Transcribe Recording**
+5. Click **🌐 Translate to English**
+6. Click **📋 Copy** or **💾 Save to File**
+
+### All Features
+
+#### Recording Options
+- **🎤 Live Transcribe** - Real-time speech-to-text (recommended)
+- **🎙️ Record Only** - Traditional record then transcribe
+- **📁 Load WAV File** - Use existing audio files
+
+#### Processing
+- **🔤 Transcribe Recording** - Convert saved audio to Mandarin text
+- **🌐 Translate to English** - AI-powered formal translation
+- **🗑️ Clear All** - Reset both text areas
+
+#### Export & Save
+- **💾 Save to File** - Export to timestamped `.txt` file
+- **🚪 Open DoorDash** - Opens website + auto-copies text
+- **📋 Copy** - Copy English translation to clipboard
+
+#### History
+- **📜 History Panel** - View and reload past translations
+- Click any history item to restore that translation
+- Automatic saving of all translations
+- Clear history when needed
 
 ## Notes
 
-- If your audio device is not detected, set `INPUT_DEVICE_INDEX` in `app/stt.py` or use the file-load option in the UI to transcribe a `.wav` file.
-- For best accuracy, consider larger Vosk CN models at the cost of performance.
-- This app does not place DoorDash orders; it composes a concise, polite English request that you can paste into the app when chatting with support or merchant instructions.
+- **Live Transcription**: Real-time text appears as you speak - no waiting!
+- **Translation History**: All translations automatically saved and reloadable
+- **DoorDash Integration**: One-click open + copy for seamless ordering
+- **Save Feature**: Export orders to timestamped text files for records
+- If your audio device is not detected, use the "Load WAV" option to transcribe files
+- For best accuracy, consider larger Vosk CN models at the cost of performance
+- This app composes professional, detailed requests perfect for DoorDash chat or instructions
+- All processing is offline except for Ollama (runs locally)
+
+## Screenshots
+
+The app features:
+- **Left Sidebar**: Translation history with last 20 orders
+- **Main Area**: Colorful buttons and text areas
+- **Status Bar**: Real-time updates on what's happening
+- **Modern Design**: Card-based layout with hover effects
 
 ## Troubleshooting
 

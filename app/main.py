@@ -3,6 +3,9 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk, font
 from typing import Optional
+import json
+from datetime import datetime
+import webbrowser
 
 from dotenv import load_dotenv
 
@@ -59,6 +62,11 @@ class App:
         self.is_recording = False
         self.is_live_transcribing = False
         self.live_text_buffer = []
+        self.translation_history = []
+        self.history_file = os.path.join(os.path.dirname(__file__), '..', 'translation_history.json')
+        
+        # Load existing history
+        self._load_history()
 
         self._setup_styles()
         self._build_ui()
@@ -95,8 +103,61 @@ class App:
         main_container = tk.Frame(self.root, bg=self.colors['bg'])
         main_container.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
         
+        # Create left panel for history and main panel for content
+        content_frame = tk.Frame(main_container, bg=self.colors['bg'])
+        content_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Left sidebar - History
+        history_panel = tk.Frame(content_frame, bg=self.colors['card_bg'], width=200)
+        history_panel.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 15))
+        self._add_shadow(history_panel)
+        
+        history_label = tk.Label(history_panel,
+                                 text="📜 History",
+                                 font=('SF Pro Display', 12, 'bold'),
+                                 bg=self.colors['card_bg'],
+                                 fg=self.colors['text_dark'])
+        history_label.pack(pady=(15, 5), padx=10)
+        
+        # History listbox
+        history_frame = tk.Frame(history_panel, bg=self.colors['card_bg'])
+        history_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 15))
+        
+        scrollbar = tk.Scrollbar(history_frame)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        self.history_listbox = tk.Listbox(history_frame,
+                                          font=('SF Pro Display', 9),
+                                          bg=self.colors['input_bg'],
+                                          fg=self.colors['text_dark'],
+                                          relief=tk.FLAT,
+                                          yscrollcommand=scrollbar.set,
+                                          activestyle='none',
+                                          selectbackground=self.colors['primary'],
+                                          selectforeground='white')
+        self.history_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.config(command=self.history_listbox.yview)
+        
+        self.history_listbox.bind('<<ListboxSelect>>', self._on_history_select)
+        
+        # Clear history button
+        btn_clear_history = tk.Button(history_panel,
+                                      text="🗑️ Clear History",
+                                      command=self._clear_history,
+                                      bg='#95a5a6',
+                                      fg='black',
+                                      font=('SF Pro Display', 9),
+                                      relief=tk.FLAT,
+                                      cursor='hand2')
+        btn_clear_history.pack(pady=(0, 10), padx=10, fill=tk.X)
+        self._add_hover_effect(btn_clear_history, '#95a5a6', '#7f8c8d')
+        
+        # Right side - Main content
+        main_content = tk.Frame(content_frame, bg=self.colors['bg'])
+        main_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
         # Header section
-        header = tk.Frame(main_container, bg=self.colors['bg'])
+        header = tk.Frame(main_content, bg=self.colors['bg'])
         header.pack(fill=tk.X, pady=(0, 20))
         
         title = tk.Label(header, 
@@ -114,7 +175,7 @@ class App:
         subtitle.pack(pady=(5, 0))
         
         # Button panel - Modern card style
-        button_card = tk.Frame(main_container, bg=self.colors['card_bg'], 
+        button_card = tk.Frame(main_content, bg=self.colors['card_bg'], 
                               relief=tk.FLAT, bd=0)
         button_card.pack(fill=tk.X, pady=(0, 20))
         
@@ -218,8 +279,38 @@ class App:
         self.btn_clear.pack(side=tk.LEFT, padx=8)
         self._add_hover_effect(self.btn_clear, '#95a5a6', '#7f8c8d')
         
+        # Row 3: Save and Export buttons
+        btn_row3 = tk.Frame(button_container, bg=self.colors['card_bg'])
+        btn_row3.pack(pady=(12, 0))
+        
+        self.btn_save = tk.Button(btn_row3, text="💾 Save to File", 
+                                  width=18, height=2,
+                                  command=self.save_to_file,
+                                  bg='#3498db',
+                                  fg='black',
+                                  font=('SF Pro Display', 11, 'bold'),
+                                  relief=tk.FLAT,
+                                  cursor='hand2',
+                                  activebackground='#3498db',
+                                  activeforeground='black')
+        self.btn_save.pack(side=tk.LEFT, padx=8)
+        self._add_hover_effect(self.btn_save, '#3498db', '#2980b9')
+        
+        self.btn_doordash = tk.Button(btn_row3, text="🚪 Open DoorDash", 
+                                      width=18, height=2,
+                                      command=self.open_doordash,
+                                      bg='#e74c3c',
+                                      fg='black',
+                                      font=('SF Pro Display', 11, 'bold'),
+                                      relief=tk.FLAT,
+                                      cursor='hand2',
+                                      activebackground='#e74c3c',
+                                      activeforeground='black')
+        self.btn_doordash.pack(side=tk.LEFT, padx=8)
+        self._add_hover_effect(self.btn_doordash, '#e74c3c', '#c0392b')
+        
         # Text areas section
-        text_container = tk.Frame(main_container, bg=self.colors['bg'])
+        text_container = tk.Frame(main_content, bg=self.colors['bg'])
         text_container.pack(fill=tk.BOTH, expand=True)
         
         # Left panel - Mandarin
@@ -292,13 +383,16 @@ class App:
         self.txt_english.pack(fill=tk.BOTH, expand=True)
         
         # Status bar
-        self.status_bar = tk.Label(main_container,
+        self.status_bar = tk.Label(main_content,
                                    text="Ready to record",
                                    font=('SF Pro Display', 10),
                                    bg=self.colors['bg'],
                                    fg=self.colors['text_light'],
                                    anchor='w')
         self.status_bar.pack(fill=tk.X, pady=(15, 0))
+        
+        # Update history display
+        self._update_history_display()
     
     def _add_shadow(self, widget):
         """Add a subtle shadow effect to widgets"""
@@ -394,6 +488,10 @@ class App:
             self.txt_english.delete("1.0", tk.END)
             self.txt_english.insert(tk.END, english)
             self._update_status("✓ Translation complete - Ready to copy!", self.colors['success'])
+            
+            # Save to history
+            self._add_to_history(mandarin, english)
+            
         except Exception as exc:  # noqa: BLE001
             self._update_status("❌ Translation failed", self.colors['danger'])
             messagebox.showerror("Translation Error", str(exc))
@@ -481,6 +579,150 @@ class App:
         
         # Schedule UI update on main thread
         self.root.after(0, update_ui)
+    
+    def save_to_file(self) -> None:
+        """Save English translation to a file"""
+        english = self.txt_english.get("1.0", tk.END).strip()
+        if not english:
+            self._update_status("⚠️ Nothing to save", self.colors['warning'])
+            messagebox.showwarning("Nothing to Save", "Please translate first.")
+            return
+        
+        # Generate filename with timestamp
+        timestamp = datetime.now().strftime("%Y-%m-%d_%I-%M%p")
+        default_filename = f"doordash_order_{timestamp}.txt"
+        
+        # Ask user for save location
+        filepath = filedialog.asksaveasfilename(
+            defaultextension=".txt",
+            filetypes=[("Text files", "*.txt"), ("All files", "*.*")],
+            initialfile=default_filename
+        )
+        
+        if filepath:
+            try:
+                with open(filepath, 'w', encoding='utf-8') as f:
+                    f.write(f"DoorDash Medicine Order\n")
+                    f.write(f"Date: {datetime.now().strftime('%Y-%m-%d %I:%M %p')}\n")
+                    f.write(f"{'-' * 50}\n\n")
+                    
+                    # Add Mandarin if available
+                    mandarin = self.txt_mandarin.get("1.0", tk.END).strip()
+                    if mandarin:
+                        f.write(f"Mandarin:\n{mandarin}\n\n")
+                    
+                    f.write(f"English:\n{english}\n")
+                
+                self._update_status(f"💾 Saved to {os.path.basename(filepath)}", self.colors['success'])
+                messagebox.showinfo("Saved!", f"Order saved to:\n{filepath}")
+            except Exception as e:
+                self._update_status("❌ Save failed", self.colors['danger'])
+                messagebox.showerror("Save Error", f"Failed to save file:\n{e}")
+    
+    def open_doordash(self) -> None:
+        """Open DoorDash website with order text copied"""
+        english = self.txt_english.get("1.0", tk.END).strip()
+        if not english:
+            self._update_status("⚠️ No order to send", self.colors['warning'])
+            messagebox.showwarning("No Order", "Please translate your order first.")
+            return
+        
+        # Copy to clipboard first
+        self.root.clipboard_clear()
+        self.root.clipboard_append(english)
+        
+        # Open DoorDash website
+        try:
+            webbrowser.open("https://www.doordash.com")
+            self._update_status("🚪 DoorDash opened - Order text copied to clipboard!", self.colors['success'])
+            messagebox.showinfo("DoorDash Opened", 
+                              "DoorDash website is opening in your browser.\n\n"
+                              "Your order text has been copied to clipboard.\n"
+                              "Paste it in the special instructions or chat!")
+        except Exception as e:
+            self._update_status("❌ Failed to open DoorDash", self.colors['danger'])
+            messagebox.showerror("Error", f"Could not open DoorDash:\n{e}\n\n"
+                               "Your text is still copied to clipboard.")
+    
+    def _add_to_history(self, mandarin: str, english: str) -> None:
+        """Add translation to history"""
+        entry = {
+            'timestamp': datetime.now().strftime('%Y-%m-%d %I:%M %p'),
+            'mandarin': mandarin[:50] + '...' if len(mandarin) > 50 else mandarin,
+            'english': english[:100] + '...' if len(english) > 100 else english,
+            'mandarin_full': mandarin,
+            'english_full': english
+        }
+        
+        self.translation_history.insert(0, entry)  # Add to beginning
+        
+        # Keep only last 20
+        if len(self.translation_history) > 20:
+            self.translation_history = self.translation_history[:20]
+        
+        self._save_history()
+        self._update_history_display()
+    
+    def _save_history(self) -> None:
+        """Save history to file"""
+        try:
+            with open(self.history_file, 'w', encoding='utf-8') as f:
+                json.dump(self.translation_history, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            print(f"Failed to save history: {e}")
+    
+    def _load_history(self) -> None:
+        """Load history from file"""
+        try:
+            if os.path.exists(self.history_file):
+                with open(self.history_file, 'r', encoding='utf-8') as f:
+                    self.translation_history = json.load(f)
+        except Exception as e:
+            print(f"Failed to load history: {e}")
+            self.translation_history = []
+    
+    def _update_history_display(self) -> None:
+        """Update the history listbox"""
+        if not hasattr(self, 'history_listbox'):
+            return
+            
+        self.history_listbox.delete(0, tk.END)
+        for entry in self.translation_history:
+            display_text = f"{entry['timestamp']}\n{entry['mandarin'][:30]}..."
+            self.history_listbox.insert(tk.END, display_text)
+    
+    def _on_history_select(self, event) -> None:
+        """Handle history item selection"""
+        selection = self.history_listbox.curselection()
+        if not selection:
+            return
+        
+        idx = selection[0]
+        if idx < len(self.translation_history):
+            entry = self.translation_history[idx]
+            
+            # Load the full text
+            self.txt_mandarin.delete("1.0", tk.END)
+            self.txt_mandarin.insert("1.0", entry['mandarin_full'])
+            
+            self.txt_english.delete("1.0", tk.END)
+            self.txt_english.insert("1.0", entry['english_full'])
+            
+            self._update_status(f"📜 Loaded history from {entry['timestamp']}", self.colors['primary'])
+    
+    def _clear_history(self) -> None:
+        """Clear translation history"""
+        if not self.translation_history:
+            messagebox.showinfo("History Empty", "No history to clear.")
+            return
+        
+        response = messagebox.askyesno("Clear History", 
+                                      "Are you sure you want to clear all translation history?")
+        if response:
+            self.translation_history = []
+            self._save_history()
+            self._update_history_display()
+            self._update_status("🗑️ History cleared", self.colors['text_light'])
 
 
 def main() -> None:

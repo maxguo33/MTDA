@@ -1,6 +1,37 @@
 # Mandarin-to-English Medicine Order App - macOS Setup Guide
 
-A desktop app that records Mandarin speech, transcribes it offline with Vosk, and uses Qwen (via Ollama) to translate and compose a concise English request suitable for ordering medicine on DoorDash.
+A beautiful desktop app with **live transcription** that records Mandarin speech, transcribes it in real-time with Vosk, and uses Qwen (via Ollama) to translate and compose professional English requests for ordering medicine on DoorDash.
+
+## ✨ Key Features
+
+### 🎤 Live Transcription
+- See Mandarin text appear **in real-time** as you speak
+- No waiting for processing - instant feedback
+- Most efficient workflow
+
+### 🎨 Modern, Colorful UI
+- Beautiful card-based layout with shadows
+- Colorful, intuitive buttons with hover effects
+- Real-time status bar updates
+- Professional color scheme (purple, green, red, blue)
+
+### 📜 Translation History
+- Left sidebar showing last 20 translations
+- Click any item to reload previous orders
+- Auto-saves between sessions
+- Useful for repeat orders
+
+### 💾 Save & Export Features
+- **Save to File**: Export to timestamped text files (`doordash_order_2025-12-04_3-30pm.txt`)
+- **Open DoorDash**: One-click browser open + auto-copy text
+- **Copy**: Quick clipboard copy
+- Ready to paste anywhere
+
+### 🌐 Formal, Professional Translation
+- 3-5 sentence detailed requests
+- Includes symptoms and medicine details
+- Polite greetings and professional closings
+- Perfect for DoorDash chat or special instructions
 
 ## ✅ macOS Setup Complete!
 
@@ -40,12 +71,68 @@ python3 app/main.py
 
 ## How to Use the Application
 
-1. **Record Audio**: Click "Record" to start recording Mandarin speech. Click again to stop.
-2. **Transcribe**: Click "Transcribe" to convert your recording to Mandarin text.
-3. **Translate**: Click "Translate + Compose" to get an English DoorDash-ready message.
-4. **Copy**: Use "Copy English" to put the result on your clipboard.
+### 🚀 Quick Start (Live Transcription - Recommended)
 
-Alternatively, you can use "Load WAV" to transcribe an existing audio file.
+1. Click **🎤 Live Transcribe** (pink button)
+2. **Speak in Mandarin** - Watch text appear in real-time!
+3. Click **⏹️ Stop Live** when done
+4. Click **🌐 Translate to English** (green button)
+5. Click **🚪 Open DoorDash** (red button)
+   - Browser opens to DoorDash.com
+   - Your order text is auto-copied
+6. **Paste (Cmd+V)** in DoorDash chat or special instructions!
+
+### 📼 Traditional Workflow
+
+1. Click **🎙️ Record Only** to start recording
+2. Speak in Mandarin
+3. Click **⏹️ Stop Recording**
+4. Click **🔤 Transcribe Recording**
+5. Click **🌐 Translate to English**
+6. Click **💾 Save to File** or **📋 Copy**
+
+### 📁 Using Audio Files
+
+1. Click **📁 Load WAV File**
+2. Select your audio file
+3. Click **🔤 Transcribe Recording**
+4. Click **🌐 Translate to English**
+5. Export or copy as needed
+
+### 📜 Using Translation History
+
+The left sidebar shows your last 20 translations:
+- **Click any item** to reload that translation
+- Both Mandarin and English text are restored
+- Great for repeat orders or reviewing past requests
+- Click **🗑️ Clear History** to remove all history
+
+### 💾 Saving Your Orders
+
+Click **💾 Save to File** to export:
+- Creates timestamped file: `doordash_order_2025-12-04_3-30pm.txt`
+- Includes both Mandarin and English
+- Formatted with date and sections
+- Keep records of all your orders
+
+### All Available Buttons
+
+**Row 1 - Recording:**
+- 🎤 **Live Transcribe** - Real-time speech-to-text
+- 🎙️ **Record Only** - Traditional record mode
+- 📁 **Load WAV File** - Use existing audio
+
+**Row 2 - Processing:**
+- 🔤 **Transcribe Recording** - Convert audio to text
+- 🌐 **Translate to English** - AI translation
+- 🗑️ **Clear All** - Reset everything
+
+**Row 3 - Export:**
+- 💾 **Save to File** - Export to text file
+- 🚪 **Open DoorDash** - Open website + auto-copy
+
+**Right Panel:**
+- 📋 **Copy** - Copy English text to clipboard
 
 ## macOS Permissions
 
@@ -148,10 +235,31 @@ This will:
 
 ## Notes
 
-- The app works entirely offline after initial setup (except for Ollama)
-- Vosk provides decent accuracy for Mandarin; larger models available for better results
-- This app composes requests but doesn't place actual DoorDash orders
+- **Live Transcription** is the fastest and most modern way to use the app
+- **Translation History** persists in `translation_history.json` - backed up automatically
+- **DoorDash Integration**: No official API, but one-click open + copy works perfectly
+- **Saved Files**: Easy to keep records of all medicine orders with timestamps
+- The app works entirely offline after initial setup (except for Ollama which runs locally)
+- Vosk provides good accuracy for Mandarin; larger models available for better results
+- All translations are formal and detailed, perfect for professional communication
 - The urllib3 SSL warning is harmless and can be ignored
+
+## UI Layout
+
+```
+┌──────────┬─────────────────────────────────────────┐
+│📜 History│  🎤 Live  🎙️ Record  📁 Load            │
+│          │  🔤 Transcribe  🌐 Translate  🗑️ Clear  │
+│[20 most  │  💾 Save  🚪 DoorDash                   │
+│ recent   │                                          │
+│ orders]  │  📝 Mandarin     │  🇺🇸 English         │
+│          │  Text Area       │  Text Area    📋Copy │
+│Click to  │                  │                       │
+│reload!   │                  │                       │
+│          │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│🗑️ Clear  │  Status: Ready to record               │
+└──────────┴─────────────────────────────────────────┘
+```
 
 ## Support
 
